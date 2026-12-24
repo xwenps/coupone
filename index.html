@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Couponé" />
+  <title>Couponé</title>
+  <!-- Embedded Couponé Favicon & iOS Home Screen Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M36 62c0-8 6-14 14-14h80c8 0 14 6 14 14v14a14 14 0 0 0 0 28v14c0 8-6 14-14 14H50c-8 0-14-6-14-14v-14a14 14 0 0 0 0-28V62z' fill='none' stroke='%23fbbf24' stroke-width='7'/%3E%3Cline x1='74' y1='48' x2='74' y2='132' stroke='%23fbbf24' stroke-width='4' stroke-dasharray='7 7'/%3E%3Ctext x='110' y='105' font-family='Georgia,serif' font-size='44' font-weight='bold' text-anchor='middle' fill='%23f8fafc'%3E%C3%A9%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M36 62c0-8 6-14 14-14h80c8 0 14 6 14 14v14a14 14 0 0 0 0 28v14c0 8-6 14-14 14H50c-8 0-14-6-14-14v-14a14 14 0 0 0 0-28V62z' fill='none' stroke='%23fbbf24' stroke-width='7'/%3E%3Cline x1='74' y1='48' x2='74' y2='132' stroke='%23fbbf24' stroke-width='4' stroke-dasharray='7 7'/%3E%3Ctext x='110' y='105' font-family='Georgia,serif' font-size='44' font-weight='bold' text-anchor='middle' fill='%23f8fafc'%3E%C3%A9%3C/text%3E%3C/svg%3E" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --cal-bg: #e0f2fe;
+      --cal-text: #0369a1;
+      --by-bg: #f3e8ff;
+      --by-text: #7e22ce;
+      --ot-bg: #fef3c7;
+      --ot-text: #b45309;
+      --rl-bg: #e2e8f0;
+      --rl-text: #334155;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --crit: #dc2626;
+      --crit-soft: #fee2e2;
+      --radius: 14px;
+      --nav-h: 64px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #1e293b;
+        --surface-alt: #0f172a;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --border: #334155;
+        --accent: #3b82f6;
+        --accent-soft: #1e3a8a;
+        --cal-bg: #0c4a6e;
+        --cal-text: #7dd3fc;
+        --by-bg: #581c87;
+        --by-text: #e9d5ff;
+        --ot-bg: #78350f;
+        --ot-text: #fde68a;
+        --rl-bg: #334155;
+        --rl-text: #e2e8f0;
+        --ok-soft: #14532d;
+        --warn-soft: #78350f;
+        --crit-soft: #7f1d1d;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 6px; }
+    .brand-dot { color: #d97706; }
+    .sync-pill {
+      font-size: 0.72rem; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--surface-alt); color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--ok); }
+    .dot.sync { background: var(--warn); }
+    .dot.err { background: var(--crit); }
+
+    .disconnected-banner {
+      background: var(--crit-soft);
+      color: var(--crit);
+      border-bottom: 1px solid var(--crit);
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .disconnected-banner.hidden { display: none; }
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty-state h3 { margin: 0 0 6px; color: var(--text); font-size: 1rem; }
+    .empty-state p { margin: 0 0 14px; font-size: 0.85rem; line-height: 1.4; }
+
+    main { max-width: 680px; margin: 0 auto; padding: 14px 14px 20px; }
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px 12px;
+    }
+    .stat-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.08rem; font-weight: 700; margin-top: 2px; }
+    .stat.crit .stat-val { color: var(--crit); }
+    .stat.ok .stat-val { color: var(--ok); }
+
+    .section-title {
+      font-size: 0.78rem; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.05em;
+      margin: 16px 4px 8px; display: flex; justify-content: space-between;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; margin-bottom: 10px;
+    }
+    .benefit-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+    }
+    .benefit-row:last-child { border-bottom: none; }
+    .benefit-row.done, .benefit-row.cooldown { opacity: 0.6; }
+    .check-btn {
+      width: 28px; height: 28px; min-width: 28px;
+      border-radius: 50%; border: 2px solid var(--border);
+      background: transparent; color: #fff; cursor: pointer;
+      display: grid; place-items: center; font-size: 15px; font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .check-btn.used { background: var(--ok); border-color: var(--ok); }
+    .check-btn.partial { background: var(--warn); border-color: var(--warn); }
+    .b-main { flex: 1; min-width: 0; cursor: pointer; }
+    .b-title { font-size: 0.93rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .b-meta { font-size: 0.74rem; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .b-note { font-size: 0.72rem; color: var(--muted); margin-top: 3px; font-style: italic; }
+    .badge {
+      font-size: 0.63rem; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .badge.cal { background: var(--cal-bg); color: var(--cal-text); }
+    .badge.by { background: var(--by-bg); color: var(--by-text); }
+    .badge.ot { background: var(--ot-bg); color: var(--ot-text); }
+    .badge.rl { background: var(--rl-bg); color: var(--rl-text); }
+    .badge.crit { background: var(--crit-soft); color: var(--crit); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .b-amt { text-align: right; min-width: 58px; }
+    .b-val { font-size: 0.95rem; font-weight: 700; }
+    .b-rem { font-size: 0.7rem; color: var(--muted); }
+
+    .year-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 8px 10px; margin-bottom: 12px;
+    }
+    .btn {
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn.small { padding: 6px 12px; font-size: 0.8rem; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.9rem;
+    }
+    .card-header {
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); background: var(--surface-alt);
+    }
+    .card-title { font-weight: 700; font-size: 0.94rem; }
+    .card-sub { font-size: 0.74rem; color: var(--muted); }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      font-size: 0.7rem; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    }
+    .nav-btn .ico { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--accent); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 540px;
+      background: var(--surface); border-radius: 20px 20px 0 0;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+    }
+    .toast {
+      position: fixed; bottom: calc(var(--nav-h) + 14px); left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #f8fafc; padding: 10px 16px; border-radius: 999px;
+      font-size: 0.84rem; display: none; align-items: center; gap: 12px; z-index: 60;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    .toast.show { display: flex; }
+    .toast button { background: none; border: none; color: #60a5fa; font-weight: 700; cursor: pointer; }
+    .filter-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Coupon<span class="brand-dot">é</span></div>
+    <div class="sync-pill" id="syncPill"><span class="dot" id="syncDot"></span><span id="syncText">Disconnected</span></div>
+  </header>
+
+  <div class="disconnected-banner" id="disconnectedBanner">
+    <span>Not connected to Google Sheet — changes are local only.</span>
+    <button class="btn small" id="bannerConnectBtn">Connect</button>
+  </div>
+
+  <main id="app"></main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="now"><span class="ico">&#9201;</span>Now</button>
+    <button class="nav-btn" data-tab="cards"><span class="ico">&#128179;</span>Cards</button>
+    <button class="nav-btn" data-tab="history"><span class="ico">&#128197;</span>History</button>
+    <button class="nav-btn" data-tab="settings"><span class="ico">&#9881;</span>Settings</button>
+  </nav>
+
+  <!-- Redemption Edit Bottom Sheet -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-weight:700;font-size:1rem;" id="mTitle">Log Benefit</div>
+        <button class="btn secondary small" id="mClose">Close</button>
+      </div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;" id="mSub"></div>
+      <div style="font-size:0.76rem;color:var(--warn);margin-bottom:12px;" id="mRuleNote"></div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="mStatus">
+          <option value="not_started">Not Started</option>
+          <option value="partial">Partially Used</option>
+          <option value="used">Used (Full)</option>
+          <option value="skipped">Skipped / Won't Use</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Amount Used ($)</label>
+        <input type="number" step="0.01" id="mAmount" />
+      </div>
+      <div class="form-group">
+        <label>Date Used</label>
+        <input type="date" id="mDate" />
+      </div>
+      <div class="form-group">
+        <label>Note</label>
+        <input type="text" id="mNote" placeholder="Optional note..." />
+      </div>
+      <div class="btn-row">
+        <button class="btn" style="flex:1" id="mSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">UNDO</button></div>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      GOOGLE_CLIENT_ID: "40400857518-4s9g58q6396m4jtbo1c949h9d7tlfdjk.apps.googleusercontent.com",
+      SPREADSHEET_ID: "13-KI3FZPvzoroohM-418slz6GstZCEobKWaf8rfbCI8"
+    };
+
+    const STORAGE_KEY = "coupone_tracker_v1";
+    const SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+
+    let state = loadState();
+    let currentTab = "now";
+    let nowFilter = "all"; // all | soon | cal | by | ot | rl
+    let historyYear = new Date().getFullYear();
+    let accessToken = null;
+    let tokenClient = null;
+    let activeEdit = null;
+    let lastUndo = null;
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            config: { ...DEFAULT_CONFIG, ...(parsed.config || {}) },
+            cards: Array.isArray(parsed.cards) ? parsed.cards : [],
+            rules: Array.isArray(parsed.rules) ? parsed.rules : [],
+            logs: parsed.logs && typeof parsed.logs === "object" ? parsed.logs : {}
+          };
+        }
+      } catch (e) {}
+      return {
+        config: { ...DEFAULT_CONFIG },
+        cards: [],
+        rules: [],
+        logs: {}
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Local-timezone safe helpers (prevents UTC rollover bugs in EST/PST)
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const fmtDate = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const todayStr = () => fmtDate(new Date());
+    const parseDate = (s) => {
+      const [y, m, d] = String(s || "").split("-").map(Number);
+      return new Date(y || 1970, (m || 1) - 1, d || 1);
+    };
+    const norm = (v) => String(v || "").trim().toLowerCase();
+    const fmtShort = (s) => parseDate(s).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    const daysUntil = (endStr) => Math.ceil((parseDate(endStr) - parseDate(todayStr())) / 86400000);
+    const money = (n) => "$" + Number(n || 0).toFixed(Number(n) % 1 === 0 ? 0 : 2);
+
+    function parseRollingYears(rule) {
+      const rt = norm(rule.reset_type);
+      const m = rt.match(/^rolling_(\d+)y$/);
+      if (m) return Math.max(1, Number(m[1]));
+      if (rt === "rolling") {
+        const fm = norm(rule.frequency).match(/(\d+)/);
+        return fm ? Math.max(1, Number(fm[1])) : 4;
+      }
+      return null;
+    }
+
+    function addYearsStr(dateStr, years) {
+      const d = parseDate(dateStr);
+      const origDay = d.getDate();
+      d.setFullYear(d.getFullYear() + years);
+      if (d.getDate() < origDay) d.setDate(0);
+      return fmtDate(d);
+    }
+
+    function getLatestRuleLog(benefitId) {
+      return Object.values(state.logs)
+        .filter(l => {
+          const st = norm(l.status);
+          return l.benefit_id === benefitId && (st === "used" || st === "partial") && l.used_date;
+        })
+        .sort((a, b) => String(b.used_date).localeCompare(String(a.used_date)))[0] || null;
+    }
+
+    function wrapWithLog(rule, card, p) {
+      const log_id = `${rule.benefit_id}|${p.period_key}`;
+      const log = state.logs[log_id] || null;
+      return {
+        ...p,
+        log_id,
+        rule,
+        card,
+        log,
+        amount_used: log ? Number(log.amount_used || 0) : 0,
+        status: log ? norm(log.status) : "not_started"
+      };
+    }
+
+    function getRollingInstance(rule, card) {
+      const years = parseRollingYears(rule);
+      const today = todayStr();
+      const latest = getLatestRuleLog(rule.benefit_id);
+      if (latest) {
+        const nextEligible = addYearsStr(latest.used_date, years);
+        if (today < nextEligible) {
+          return {
+            period_key: latest.period_key,
+            label: `Every ${years}y`,
+            period_start: latest.period_start || latest.used_date,
+            period_end: nextEligible,
+            value: Number(rule.value_usd),
+            log_id: latest.log_id,
+            rule,
+            card,
+            log: latest,
+            amount_used: Number(latest.amount_used || 0),
+            status: norm(latest.status),
+            isRolling: true,
+            rollingYears: years,
+            inCooldown: true,
+            nextEligible
+          };
+        }
+        return wrapWithLog(rule, card, {
+          period_key: `ROLLING_${nextEligible}`,
+          label: `Every ${years}y`,
+          period_start: nextEligible,
+          period_end: rule.effective_end || "2099-12-31",
+          value: Number(rule.value_usd),
+          isRolling: true,
+          rollingYears: years,
+          inCooldown: false
+        });
+      }
+      return wrapWithLog(rule, card, {
+        period_key: "ROLLING_ACTIVE",
+        label: `Every ${years}y`,
+        period_start: rule.effective_start || today,
+        period_end: rule.effective_end || "2099-12-31",
+        value: Number(rule.value_usd),
+        isRolling: true,
+        rollingYears: years,
+        inCooldown: false
+      });
+    }
+
+    function buildPeriodsForYear(rule, card, year) {
+      const periods = [];
+      const effStart = String(rule.effective_start || "").trim();
+      const effEnd = String(rule.effective_end || "").trim();
+      const rt = norm(rule.reset_type);
+      const freq = norm(rule.frequency);
+
+      const rollingYears = parseRollingYears(rule);
+      if (rollingYears !== null) {
+        const yearLogs = Object.values(state.logs)
+          .filter(l => l.benefit_id === rule.benefit_id && l.used_date && Number(String(l.used_date).slice(0, 4)) === year);
+        return yearLogs.map(l => {
+          const nextEligible = addYearsStr(l.used_date, rollingYears);
+          return {
+            period_key: l.period_key,
+            label: `Every ${rollingYears}y`,
+            period_start: l.period_start || l.used_date,
+            period_end: nextEligible,
+            value: Number(rule.value_usd),
+            log_id: l.log_id,
+            rule,
+            card,
+            log: l,
+            amount_used: Number(l.amount_used || 0),
+            status: norm(l.status),
+            isRolling: true,
+            rollingYears,
+            inCooldown: todayStr() < nextEligible,
+            nextEligible
+          };
+        });
+      }
+
+      if (rt === "one_time" || freq === "one_time") {
+        const pStart = effStart || `${year}-01-01`;
+        const pEnd = effEnd || `${year}-12-31`;
+        if (Number(pEnd.slice(0, 4)) === year) {
+          periods.push({
+            period_key: "ONE_TIME",
+            label: "One-Time",
+            period_start: pStart,
+            period_end: pEnd,
+            value: Number(rule.value_usd)
+          });
+        }
+        return periods.map(p => wrapWithLog(rule, card, p));
+      }
+
+      const anniv = String(card.anniversary_date || `${year}-01-01`).trim();
+      const [, aM, aD] = anniv.split("-").map(Number);
+
+      if (rt === "calendar_year") {
+        if (freq === "monthly") {
+          for (let m = 1; m <= 12; m++) {
+            const start = new Date(year, m - 1, 1);
+            const end = new Date(year, m, 0);
+            let val = Number(rule.value_usd);
+            if (norm(rule.benefit_id) === "amex_plat_uber" && m === 12) val = 35;
+            if (norm(rule.benefit_id) === "united_biz_rideshare" && m === 12) val = 12;
+            periods.push({
+              period_key: `${year}-${pad2(m)}`,
+              label: start.toLocaleDateString(undefined, { month: "short", year: "numeric" }),
+              period_start: fmtDate(start),
+              period_end: fmtDate(end),
+              value: val
+            });
+          }
+        } else if (freq === "quarterly") {
+          const qs = [
+            { q: "Q1", s: `${year}-01-01`, e: `${year}-03-31` },
+            { q: "Q2", s: `${year}-04-01`, e: `${year}-06-30` },
+            { q: "Q3", s: `${year}-07-01`, e: `${year}-09-30` },
+            { q: "Q4", s: `${year}-10-01`, e: `${year}-12-31` }
+          ];
+          qs.forEach(item => {
+            periods.push({
+              period_key: `${year}-${item.q}`,
+              label: `${item.q} ${year}`,
+              period_start: item.s,
+              period_end: item.e,
+              value: Number(rule.value_usd)
+            });
+          });
+        } else if (freq === "semi_annual") {
+          periods.push({ period_key: `${year}-H1`, label: `H1 ${year}`, period_start: `${year}-01-01`, period_end: `${year}-06-30`, value: Number(rule.value_usd) });
+          periods.push({ period_key: `${year}-H2`, label: `H2 ${year}`, period_start: `${year}-07-01`, period_end: `${year}-12-31`, value: Number(rule.value_usd) });
+        } else {
+          periods.push({ period_key: `${year}`, label: `CY ${year}`, period_start: `${year}-01-01`, period_end: `${year}-12-31`, value: Number(rule.value_usd) });
+        }
+      } else {
+        const start = new Date(year, (aM || 1) - 1, aD || 1);
+        const end = new Date(year + 1, (aM || 1) - 1, (aD || 1) - 1);
+        periods.push({
+          period_key: `BY${year}-${year + 1}`,
+          label: `BY ${String(year).slice(2)}–${String(year + 1).slice(2)}`,
+          period_start: fmtDate(start),
+          period_end: fmtDate(end),
+          value: Number(rule.value_usd)
+        });
+      }
+
+      return periods
+        .filter(p => (!effStart || p.period_end >= effStart) && (!effEnd || p.period_start <= effEnd))
+        .map(p => wrapWithLog(rule, card, p));
+    }
+
+    function getActiveInstances() {
+      const today = todayStr();
+      const y = new Date().getFullYear();
+      const list = [];
+      for (const card of state.cards.filter(c => norm(c.status || "active") === "active")) {
+        for (const rule of state.rules.filter(r => r.card_id === card.card_id)) {
+          if (parseRollingYears(rule) !== null) {
+            list.push(getRollingInstance(rule, card));
+            continue;
+          }
+          const rt = norm(rule.reset_type);
+          const freq = norm(rule.frequency);
+          if (rt === "one_time" || freq === "one_time") {
+            const pStart = String(rule.effective_start || "").trim() || `${y}-01-01`;
+            const pEnd = String(rule.effective_end || "").trim() || `${y}-12-31`;
+            if (pStart <= today && pEnd >= today) {
+              list.push(wrapWithLog(rule, card, {
+                period_key: "ONE_TIME",
+                label: "One-Time",
+                period_start: pStart,
+                period_end: pEnd,
+                value: Number(rule.value_usd)
+              }));
+            }
+            continue;
+          }
+          const candidates = [
+            ...buildPeriodsForYear(rule, card, y - 1),
+            ...buildPeriodsForYear(rule, card, y)
+          ];
+          for (const item of candidates) {
+            if (item.period_start <= today && item.period_end >= today) {
+              list.push(item);
+            }
+          }
+        }
+      }
+      return list.sort((a, b) => String(a.period_end).localeCompare(String(b.period_end)));
+    }
+
+    function getYearInstances(year) {
+      const list = [];
+      for (const card of state.cards) {
+        for (const rule of state.rules.filter(r => r.card_id === card.card_id)) {
+          list.push(...buildPeriodsForYear(rule, card, year));
+        }
+      }
+      return list;
+    }
+
+    function toggleQuickUse(item) {
+      const prev = state.logs[item.log_id] ? { ...state.logs[item.log_id] } : null;
+      if (item.status === "used") {
+        delete state.logs[item.log_id];
+        showToast(`Unchecked ${item.rule.benefit_name}`, () => {
+          if (prev) state.logs[item.log_id] = prev;
+        });
+      } else {
+        state.logs[item.log_id] = {
+          log_id: item.log_id,
+          benefit_id: item.rule.benefit_id,
+          card_id: item.card.card_id,
+          period_key: item.period_key,
+          period_start: item.period_start,
+          period_end: item.period_end,
+          amount_used: item.value,
+          status: "used",
+          used_date: todayStr(),
+          note: prev?.note || ""
+        };
+        showToast(`Marked ${item.rule.benefit_name} used`, () => {
+          if (prev) state.logs[item.log_id] = prev; else delete state.logs[item.log_id];
+        });
+      }
+      saveState();
+      render();
+      if (accessToken) pushUsageLog();
+    }
+
+    function openEditModal(item) {
+      activeEdit = item;
+      document.getElementById("mTitle").textContent = item.rule.benefit_name;
+      const endText = item.isRolling && !item.inCooldown ? "No expiry (starts cooldown on use)" : `Ends ${fmtShort(item.period_end)}`;
+      document.getElementById("mSub").textContent = `${item.card.card_name} • ${item.label} • ${endText}`;
+      document.getElementById("mRuleNote").textContent = item.rule.action_note ? `Note: ${item.rule.action_note}` : "";
+      document.getElementById("mStatus").value = item.status;
+      document.getElementById("mAmount").value = item.status === "not_started" ? item.value : item.amount_used;
+      document.getElementById("mDate").value = item.log?.used_date || todayStr();
+      document.getElementById("mNote").value = item.log?.note || "";
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      activeEdit = null;
+    }
+
+    function saveModal() {
+      if (!activeEdit) return;
+      const status = norm(document.getElementById("mStatus").value);
+      const amount = Number(document.getElementById("mAmount").value || 0);
+      const used_date = document.getElementById("mDate").value || todayStr();
+      const note = document.getElementById("mNote").value.trim();
+
+      if (status === "not_started") {
+        delete state.logs[activeEdit.log_id];
+      } else {
+        state.logs[activeEdit.log_id] = {
+          log_id: activeEdit.log_id,
+          benefit_id: activeEdit.rule.benefit_id,
+          card_id: activeEdit.card.card_id,
+          period_key: activeEdit.period_key,
+          period_start: activeEdit.period_start,
+          period_end: activeEdit.period_end,
+          amount_used: status === "skipped" ? 0 : amount,
+          status,
+          used_date,
+          note
+        };
+      }
+      saveState();
+      closeModal();
+      render();
+      if (accessToken) pushUsageLog();
+    }
+
+    function showToast(msg, undoFn) {
+      document.getElementById("toastMsg").textContent = msg;
+      lastUndo = undoFn;
+      const el = document.getElementById("toast");
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 4000);
+    }
+
+    function applyUndo() {
+      if (!lastUndo) return;
+      lastUndo();
+      lastUndo = null;
+      document.getElementById("toast").classList.remove("show");
+      saveState();
+      render();
+      if (accessToken) pushUsageLog();
+    }
+
+    function renderEmptyState(root) {
+      root.innerHTML = `
+        <div class="empty-state">
+          <h3>No Sheet Data Loaded</h3>
+          <p>Connect your Google Sheet to pull in your cards, anniversary dates, and benefits.</p>
+          <button class="btn" id="emptyConnectBtn">Connect Google Sheet</button>
+        </div>
+      `;
+      root.querySelector("#emptyConnectBtn").onclick = () => {
+        if (!state.config.GOOGLE_CLIENT_ID || state.config.GOOGLE_CLIENT_ID.includes("YOUR_CLIENT_ID")) {
+          currentTab = "settings";
+          render();
+        } else {
+          connectGoogle();
+        }
+      };
+    }
+
+    function renderBenefitRow(item) {
+      const isRolling = Boolean(item.isRolling);
+      const days = daysUntil(item.period_end);
+      const isDone = item.status === "used" || item.status === "skipped";
+      const rem = Math.max(0, item.value - item.amount_used);
+      let urg = "";
+      if (isRolling) {
+        urg = item.inCooldown
+          ? `<span class="badge rl">Eligible ${fmtShort(item.nextEligible)}</span>`
+          : `<span class="badge ok">Ready</span>`;
+      } else if (!isDone) {
+        if (days <= 7) urg = `<span class="badge crit">${days <= 0 ? "Today!" : days + "d left"}</span>`;
+        else if (days <= 30) urg = `<span class="badge warn">${days}d left</span>`;
+      } else {
+        urg = `<span class="badge ok">${item.status === "skipped" ? "Skipped" : "Used"}</span>`;
+      }
+      const rt = norm(item.rule.reset_type);
+      const freq = norm(item.rule.frequency);
+      let cycleBadge = `<span class="badge by">BY</span>`;
+      if (isRolling) {
+        cycleBadge = `<span class="badge rl">${item.rollingYears}Y ROLL</span>`;
+      } else if (rt === "one_time" || freq === "one_time") {
+        cycleBadge = `<span class="badge ot">1x</span>`;
+      } else if (rt === "calendar_year") {
+        cycleBadge = `<span class="badge cal">CAL</span>`;
+      }
+
+      const dateMeta = isRolling
+        ? (item.inCooldown ? `Used ${fmtShort(item.log.used_date)}` : `Starts ${item.rollingYears}y clock on use`)
+        : `Ends ${fmtShort(item.period_end)}`;
+
+      const row = document.createElement("div");
+      row.className = "benefit-row" + (isDone ? " done" : "") + (item.inCooldown ? " cooldown" : "");
+      row.innerHTML = `
+        <button class="check-btn ${item.status}" aria-label="Toggle used">${item.status === "used" ? "&#10003;" : item.status === "partial" ? "~" : ""}</button>
+        <div class="b-main">
+          <div class="b-title">${item.rule.benefit_name}</div>
+          <div class="b-meta">
+            <span>${item.card.card_name}</span>
+            ${cycleBadge}
+            ${urg}
+            <span>${dateMeta}</span>
+          </div>
+          ${item.rule.action_note ? `<div class="b-note">${item.rule.action_note}</div>` : ""}
+        </div>
+        <div class="b-amt">
+          <div class="b-val">${money(item.value)}</div>
+          <div class="b-rem">${isDone ? (item.status === "used" ? "Done" : "Skip") : money(rem) + " left"}</div>
+        </div>
+      `;
+      row.querySelector(".check-btn").onclick = (e) => { e.stopPropagation(); toggleQuickUse(item); };
+      row.querySelector(".b-main").onclick = () => openEditModal(item);
+      return row;
+    }
+
+    function renderNow(root) {
+      if (!state.cards.length) { renderEmptyState(root); return; }
+      const items = getActiveInstances();
+      const soonVal = items.filter(i => !i.isRolling && i.status !== "used" && i.status !== "skipped" && daysUntil(i.period_end) <= 30).reduce((s, i) => s + Math.max(0, i.value - i.amount_used), 0);
+      const usedVal = items.reduce((s, i) => s + i.amount_used, 0);
+      const remVal = items.filter(i => i.status !== "skipped" && !i.inCooldown).reduce((s, i) => s + Math.max(0, i.value - i.amount_used), 0);
+
+      root.innerHTML = `
+        <div class="summary-strip">
+          <div class="stat crit"><div class="stat-label">Expiring ≤30d</div><div class="stat-val">${money(soonVal)}</div></div>
+          <div class="stat"><div class="stat-label">Remaining</div><div class="stat-val">${money(remVal)}</div></div>
+          <div class="stat ok"><div class="stat-label">Captured</div><div class="stat-val">${money(usedVal)}</div></div>
+        </div>
+        <div class="filter-chips">
+          <button class="chip ${nowFilter === "all" ? "active" : ""}" data-f="all">All Active</button>
+          <button class="chip ${nowFilter === "soon" ? "active" : ""}" data-f="soon">Expiring ≤30d</button>
+          <button class="chip ${nowFilter === "cal" ? "active" : ""}" data-f="cal">Calendar Year</button>
+          <button class="chip ${nowFilter === "by" ? "active" : ""}" data-f="by">Benefit Year</button>
+          <button class="chip ${nowFilter === "ot" ? "active" : ""}" data-f="ot">One-Time</button>
+          <button class="chip ${nowFilter === "rl" ? "active" : ""}" data-f="rl">Rolling</button>
+        </div>
+      `;
+      root.querySelectorAll(".chip").forEach(c => c.onclick = () => { nowFilter = c.dataset.f; render(); });
+
+      const filtered = items.filter(i => {
+        const rt = norm(i.rule.reset_type);
+        const freq = norm(i.rule.frequency);
+        if (nowFilter === "soon") return !i.isRolling && i.status !== "used" && i.status !== "skipped" && daysUntil(i.period_end) <= 30;
+        if (nowFilter === "cal") return rt === "calendar_year";
+        if (nowFilter === "by") return rt === "benefit_year";
+        if (nowFilter === "ot") return rt === "one_time" || freq === "one_time";
+        if (nowFilter === "rl") return Boolean(i.isRolling);
+        return true;
+      });
+
+      const todo = filtered.filter(i => i.status !== "used" && i.status !== "skipped" && !i.inCooldown);
+      const done = filtered.filter(i => i.status === "used" || i.status === "skipped" || i.inCooldown);
+
+      if (todo.length) {
+        const t = document.createElement("div");
+        t.className = "section-title"; t.innerHTML = `<span>To Use (${todo.length})</span><span>Sorted by expiry</span>`;
+        root.appendChild(t);
+        const box = document.createElement("div"); box.className = "card";
+        todo.forEach(i => box.appendChild(renderBenefitRow(i)));
+        root.appendChild(box);
+      }
+      if (done.length) {
+        const t = document.createElement("div");
+        t.className = "section-title"; t.innerHTML = `<span>Completed / Cooldown (${done.length})</span>`;
+        root.appendChild(t);
+        const box = document.createElement("div"); box.className = "card";
+        done.forEach(i => box.appendChild(renderBenefitRow(i)));
+        root.appendChild(box);
+      }
+    }
+
+    function renderCards(root) {
+      if (!state.cards.length) { renderEmptyState(root); return; }
+      const items = getActiveInstances();
+      for (const card of state.cards) {
+        const cItems = items.filter(i => i.card.card_id === card.card_id);
+        const captured = cItems.reduce((s, i) => s + i.amount_used, 0);
+        const box = document.createElement("div");
+        box.className = "card";
+        box.innerHTML = `
+          <div class="card-header">
+            <div>
+              <div class="card-title">${card.card_name}</div>
+              <div class="card-sub">Fee ${money(card.annual_fee)} • Anniv: ${card.anniversary_date}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700;font-size:0.9rem;color:var(--ok)">${money(captured)} used</div>
+              <div class="card-sub">${card.issuer}</div>
+            </div>
+          </div>
+        `;
+        cItems.forEach(i => box.appendChild(renderBenefitRow(i)));
+        root.appendChild(box);
+      }
+    }
+
+    function renderHistory(root) {
+      if (!state.cards.length) { renderEmptyState(root); return; }
+      const list = getYearInstances(historyYear);
+      const totalFees = state.cards.reduce((s, c) => s + Number(c.annual_fee || 0), 0);
+      const captured = list.reduce((s, i) => s + i.amount_used, 0);
+      const totalVal = list.reduce((s, i) => s + i.value, 0);
+      const effFee = totalFees - captured;
+
+      root.innerHTML = `
+        <div class="year-bar">
+          <button class="btn secondary small" id="prevY">&larr; ${historyYear - 1}</button>
+          <div style="font-weight:700">${historyYear} Overview</div>
+          <button class="btn secondary small" id="nextY">${historyYear + 1} &rarr;</button>
+        </div>
+        <div class="summary-strip">
+          <div class="stat ok"><div class="stat-label">Captured</div><div class="stat-val">${money(captured)}</div></div>
+          <div class="stat"><div class="stat-label">Potential</div><div class="stat-val">${money(totalVal)}</div></div>
+          <div class="stat"><div class="stat-label">Eff. Fee</div><div class="stat-val">${money(effFee)}</div></div>
+        </div>
+      `;
+      root.querySelector("#prevY").onclick = () => { historyYear--; render(); };
+      root.querySelector("#nextY").onclick = () => { historyYear++; render(); };
+
+      const calList = list.filter(i => norm(i.rule.reset_type) === "calendar_year");
+      const byList = list.filter(i => norm(i.rule.reset_type) === "benefit_year");
+      const otList = list.filter(i => norm(i.rule.reset_type) === "one_time" || norm(i.rule.frequency) === "one_time");
+      const rlList = list.filter(i => Boolean(i.isRolling));
+
+      const appendGroup = (title, arr) => {
+        if (!arr.length) return;
+        const t = document.createElement("div"); t.className = "section-title"; t.textContent = title;
+        const b = document.createElement("div"); b.className = "card";
+        arr.forEach(i => b.appendChild(renderBenefitRow(i)));
+        root.append(t, b);
+      };
+
+      appendGroup(`Calendar Year (${historyYear})`, calList);
+      appendGroup(`Benefit Years Starting in ${historyYear}`, byList);
+      appendGroup(`One-Time Offers Ending in ${historyYear}`, otList);
+      appendGroup(`Rolling Credits Used in ${historyYear}`, rlList);
+    }
+
+    function renderSettings(root) {
+      root.innerHTML = `
+        <div class="section-title">Google Sheets OAuth Sync</div>
+        <div class="card" style="padding:14px;">
+          <div class="form-group">
+            <label>Google OAuth Client ID</label>
+            <input type="text" id="cfgClient" value="${state.config.GOOGLE_CLIENT_ID || ""}" placeholder="...apps.googleusercontent.com" />
+          </div>
+          <div class="form-group">
+            <label>Google Sheet ID</label>
+            <input type="text" id="cfgSheet" value="${state.config.SPREADSHEET_ID || ""}" placeholder="Paste ID from Sheet URL" />
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnSaveCfg">Save Config</button>
+            <button class="btn secondary" id="btnConnect">Connect Google Sheet</button>
+            <button class="btn secondary" id="btnPull">Pull</button>
+            <button class="btn secondary" id="btnPush">Push</button>
+          </div>
+        </div>
+
+        <div class="section-title">Card Anniversary Dates (Benefit Years)</div>
+        <div class="card" style="padding:14px;" id="cardDates"></div>
+
+        <div class="section-title">Cache & Backup</div>
+        <div class="card" style="padding:14px;">
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn secondary" id="btnExport">Export JSON</button>
+            <button class="btn secondary" id="btnReset">Clear Local Cache</button>
+          </div>
+        </div>
+      `;
+
+      const cd = root.querySelector("#cardDates");
+      if (!state.cards.length) {
+        cd.innerHTML = `<div class="card-sub">No cards loaded yet. Connect your Google Sheet and pull.</div>`;
+      } else {
+        state.cards.forEach((c, idx) => {
+          const g = document.createElement("div");
+          g.className = "form-group";
+          g.innerHTML = `<label>${c.card_name} (Annual Fee: ${money(c.annual_fee)})</label>
+            <input type="date" data-idx="${idx}" value="${c.anniversary_date}" />`;
+          g.querySelector("input").onchange = (e) => {
+            state.cards[idx].anniversary_date = e.target.value;
+            saveState();
+            showToast("Updated anniversary date", () => {});
+          };
+          cd.appendChild(g);
+        });
+      }
+
+      root.querySelector("#btnSaveCfg").onclick = () => {
+        state.config.GOOGLE_CLIENT_ID = root.querySelector("#cfgClient").value.trim();
+        state.config.SPREADSHEET_ID = root.querySelector("#cfgSheet").value.trim();
+        saveState();
+        showToast("Config saved", () => {});
+      };
+      root.querySelector("#btnConnect").onclick = connectGoogle;
+      root.querySelector("#btnPull").onclick = pullFromSheet;
+      root.querySelector("#btnPush").onclick = pushUsageLog;
+      root.querySelector("#btnExport").onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "coupone-backup.json";
+        a.click();
+      };
+      root.querySelector("#btnReset").onclick = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        accessToken = null;
+        state = loadState();
+        setSync("err", "Disconnected");
+        render();
+      };
+    }
+
+    function render() {
+      const root = document.getElementById("app");
+      root.innerHTML = "";
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === currentTab));
+      if (currentTab === "now") renderNow(root);
+      else if (currentTab === "cards") renderCards(root);
+      else if (currentTab === "history") renderHistory(root);
+      else renderSettings(root);
+    }
+
+    function setSync(status, text) {
+      document.getElementById("syncDot").className = "dot " + status;
+      document.getElementById("syncText").textContent = text;
+      const banner = document.getElementById("disconnectedBanner");
+      if (banner) banner.classList.toggle("hidden", status === "ok");
+    }
+
+    function connectGoogle() {
+      const cid = state.config.GOOGLE_CLIENT_ID;
+      if (!cid || cid.includes("YOUR_CLIENT_ID")) {
+        alert("Please enter your Google OAuth Client ID first.");
+        return;
+      }
+      if (!window.google?.accounts?.oauth2) {
+        alert("Google Identity script still loading. Try again in a moment.");
+        return;
+      }
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: cid,
+        scope: SHEETS_SCOPE,
+        callback: (resp) => {
+          if (resp.error) { setSync("err", "Auth failed"); return; }
+          accessToken = resp.access_token;
+          setSync("ok", "Connected");
+          pullFromSheet();
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: "consent" });
+    }
+
+    async function sheetsFetch(path, opts = {}) {
+      const sid = state.config.SPREADSHEET_ID;
+      const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sid}${path}`, {
+        ...opts,
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+          ...(opts.headers || {})
+        }
+      });
+      if (!res.ok) throw new Error("Sheets API error " + res.status);
+      return res.json();
+    }
+
+    async function pullFromSheet() {
+      if (!accessToken) { connectGoogle(); return; }
+      try {
+        setSync("sync", "Pulling…");
+        const data = await sheetsFetch(`/values:batchGet?ranges=Cards!A1:G200&ranges=BenefitRules!A1:I500&ranges=UsageLog!A1:J5000`);
+        const toObjs = (vr) => {
+          const rows = vr?.values || [];
+          if (rows.length < 2) return [];
+          const h = rows[0].map(k => String(k || "").trim());
+          return rows.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ""])));
+        };
+        const cards = toObjs(data.valueRanges[0]);
+        const rules = toObjs(data.valueRanges[1]);
+        const logsArr = toObjs(data.valueRanges[2]);
+        state.cards = cards
+          .filter(c => String(c.card_id || "").trim())
+          .map(c => ({ ...c, card_id: String(c.card_id).trim(), annual_fee: Number(c.annual_fee || 0) }));
+        state.rules = rules
+          .filter(r => String(r.benefit_id || "").trim())
+          .map(r => ({ ...r, benefit_id: String(r.benefit_id).trim(), card_id: String(r.card_id || "").trim(), value_usd: Number(r.value_usd || 0) }));
+        state.logs = {};
+        logsArr.forEach(l => {
+          const id = String(l.log_id || "").trim();
+          if (id) state.logs[id] = { ...l, log_id: id, amount_used: Number(l.amount_used || 0) };
+        });
+        saveState();
+        render();
+        setSync("ok", "Synced");
+      } catch (e) {
+        console.error(e);
+        setSync("err", "Pull failed");
+      }
+    }
+
+    async function pushUsageLog() {
+      if (!accessToken) return;
+      try {
+        setSync("sync", "Syncing…");
+        const header = ["log_id", "benefit_id", "card_id", "period_key", "period_start", "period_end", "amount_used", "status", "used_date", "note"];
+        const rows = [header, ...Object.values(state.logs).map(l => header.map(k => l[k] ?? ""))];
+        await sheetsFetch(`/values/UsageLog!A1:J5000:clear`, { method: "POST", body: JSON.stringify({}) });
+        await sheetsFetch(`/values/UsageLog!A1?valueInputOption=USER_ENTERED`, {
+          method: "PUT",
+          body: JSON.stringify({ values: rows })
+        });
+        setSync("ok", "Synced");
+      } catch (e) {
+        console.error(e);
+        setSync("err", "Push failed");
+      }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.onclick = () => { currentTab = btn.dataset.tab; render(); });
+    document.getElementById("bannerConnectBtn").onclick = () => {
+      if (!state.config.GOOGLE_CLIENT_ID || state.config.GOOGLE_CLIENT_ID.includes("YOUR_CLIENT_ID")) {
+        currentTab = "settings";
+        render();
+      } else {
+        connectGoogle();
+      }
+    };
+    document.getElementById("mClose").onclick = closeModal;
+    document.getElementById("mSave").onclick = saveModal;
+    document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+    document.getElementById("toastUndo").onclick = applyUndo;
+
+    setSync("err", "Disconnected");
+    render();
+  </script>
+</body>
+</html>
