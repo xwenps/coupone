@@ -1,12 +1,13 @@
 import { state, saveState, resetState } from "./state.js";
 import { todayStr, norm, fmtShort, daysUntil, money, getActiveInstances, getYearInstances } from "./periods.js";
-import { hasAccessToken, clearAccessToken, setSync, connectGoogle, pullFromSheet, pushUsageLog } from "./sheets.js";
+import { hasAccessToken, clearAccessToken, setSync, connectGoogle, pullFromSheet, pushUsageLog, syncLogEntry } from "./sheets.js";
 
 let currentTab = "now";
 let nowFilter = "all"; // all | soon | cal | by | ot | rl
 let historyYear = new Date().getFullYear();
 let activeEdit = null;
 let lastUndo = null;
+let lastUndoLogId = null;
 let toastTimer = null;
 
 const tabScroll = {};
@@ -31,9 +32,10 @@ export function handleConnectClick() {
   }
 }
 
-function showToast(msg, undoFn) {
+function showToast(msg, undoFn, logId = null) {
   document.getElementById("toastMsg").textContent = msg;
   lastUndo = undoFn;
+  lastUndoLogId = logId;
   const el = document.getElementById("toast");
   el.classList.add("show");
   clearTimeout(toastTimer);
@@ -42,12 +44,14 @@ function showToast(msg, undoFn) {
 
 export function applyUndo() {
   if (!lastUndo) return;
+  const logId = lastUndoLogId;
   lastUndo();
   lastUndo = null;
+  lastUndoLogId = null;
   document.getElementById("toast").classList.remove("show");
   saveState();
   render();
-  if (hasAccessToken()) pushUsageLog();
+  if (hasAccessToken() && logId) syncLogEntry(logId);
 }
 
 function toggleQuickUse(item) {
@@ -56,7 +60,7 @@ function toggleQuickUse(item) {
     delete state.logs[item.log_id];
     showToast(`Unchecked ${item.rule.benefit_name}`, () => {
       if (prev) state.logs[item.log_id] = prev;
-    });
+    }, item.log_id);
   } else {
     state.logs[item.log_id] = {
       log_id: item.log_id,
@@ -72,11 +76,11 @@ function toggleQuickUse(item) {
     };
     showToast(`Marked ${item.rule.benefit_name} used`, () => {
       if (prev) state.logs[item.log_id] = prev; else delete state.logs[item.log_id];
-    });
+    }, item.log_id);
   }
   saveState();
   render();
-  if (hasAccessToken()) pushUsageLog();
+  if (hasAccessToken()) syncLogEntry(item.log_id);
 }
 
 function openEditModal(item) {
@@ -120,10 +124,11 @@ export function saveModal() {
       note
     };
   }
+  const logId = activeEdit.log_id;
   saveState();
   closeModal();
   render();
-  if (hasAccessToken()) pushUsageLog();
+  if (hasAccessToken()) syncLogEntry(logId);
 }
 
 function renderEmptyState(root) {
