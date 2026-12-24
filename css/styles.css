@@ -177,9 +177,13 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px 20px; }
 .form-group { margin-bottom: 12px; }
 label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
 input, select {
-  width: 100%; padding: 10px 12px; border-radius: 10px;
+  display: block;
+  width: 100%; max-width: 100%; min-width: 0;
+  padding: 10px 12px; border-radius: 10px;
   border: 1px solid var(--border); background: var(--bg); color: var(--text);
   font-size: 0.9rem;
+  -webkit-appearance: none;
+  appearance: none;
 }
 .card-header {
   padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
