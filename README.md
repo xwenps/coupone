@@ -18,7 +18,7 @@ Create a new Google Sheet with **three tabs** named exactly (case-sensitive):
 3. Under **Authorized JavaScript origins**, add the exact origin where you host the app (no trailing slash or path), e.g.:
    * `http://localhost:8000` (for local testing)
    * `https://<username>.github.io` (for GitHub Pages)
-4. Paste your **OAuth Client ID** (`...apps.googleusercontent.com`) and **Spreadsheet ID** (the string between `/d/` and `/edit` in your Sheet URL) into `DEFAULT_CONFIG` in `index.html`—or enter them inside the app's **Settings** tab.
+4. Paste your **OAuth Client ID** (`...apps.googleusercontent.com`) and **Spreadsheet ID** (the string between `/d/` and `/edit` in your Sheet URL) into `DEFAULT_CONFIG` in `js/config.js`—or enter them inside the app's **Settings** tab.
 
 ### 3. Run Locally or Host
 Google OAuth rejects `file://` URLs, so serve the folder over HTTP:
@@ -99,7 +99,7 @@ Defines the cards you hold. Each card must have a unique `card_id` so duplicate 
 * **Change a benefit's value for future years without breaking history:**
   1. Set `effective_end` on the old row to `2025-12-31`.
   2. Add a **new row** with a new `benefit_id`, the new `value_usd`, and `effective_start` set to `2026-01-01`.
-* **Custom monthly overrides (in `index.html`):**
+* **Custom monthly overrides (in `js/periods.js`):**
   * `amex_plat_uber` → `$35` in December (instead of `$15`)
   * `united_biz_rideshare` → `$12` in December (instead of `$8`)
 
@@ -127,3 +127,24 @@ Managed automatically by the app when you check off or edit a benefit. Do not ed
 * **Token expiration:** Google Identity Services access tokens live in memory for ~1 hour. When the top-right pill shows **Disconnected**, tap **Connect** to re-authenticate.
 * **Pull vs. Push:** Connecting automatically calls `pullFromSheet()`. If you logged items while disconnected, tap **Push** in **Settings** before pulling so your local checks aren't overwritten.
 * **After editing `BenefitRules` in Google Sheets:** Open **Settings → Pull** in the app to refresh your local cache with the new rules.
+
+---
+
+## Project Structure
+
+```text
+coupone/
+├── index.html              # App shell & entry point
+├── assets/
+│   ├── favicon.svg
+│   └── apple-touch-icon.png
+├── css/
+│   └── styles.css
+└── js/
+    ├── config.js           # OAuth Client ID, Spreadsheet ID, storage key
+    ├── state.js            # localStorage persistence
+    ├── periods.js          # Cycle/date math & custom monthly overrides
+    ├── sheets.js           # Google OAuth & Sheets API sync
+    ├── ui.js               # Tab rendering, modal, toast
+    └── app.js              # Event wiring & startup
+```
