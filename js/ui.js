@@ -9,15 +9,23 @@ let activeEdit = null;
 let lastUndo = null;
 let toastTimer = null;
 
+const tabScroll = {};
+
 export function setTab(tab) {
+  if (tab === currentTab) {
+    tabScroll[tab] = 0;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  tabScroll[currentTab] = window.scrollY;
   currentTab = tab;
   render();
+  window.scrollTo(0, tabScroll[tab] || 0);
 }
 
 export function handleConnectClick() {
   if (!state.config.GOOGLE_CLIENT_ID || state.config.GOOGLE_CLIENT_ID.includes("YOUR_CLIENT_ID")) {
-    currentTab = "settings";
-    render();
+    setTab("settings");
   } else {
     connectGoogle(render);
   }
